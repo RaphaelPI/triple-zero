@@ -199,7 +199,7 @@ export const CheckoutProvider = ({ children }: { children: React.ReactNode }) =>
     // Do we already have the same product ?
     const existingLine = cart?.lines.findIndex(
       (line) =>
-        (line.promotion === promotion || line.product === product) &&
+        (promotion ? line.promotion === promotion : !line.promotion && line.product === product) &&
         JSON.stringify([line.colors, line.options]) === JSON.stringify([lineColors, lineOptions]),
     )
 
