@@ -11,7 +11,7 @@ export const mailjet = Mailjet.apiConnect(
   },
 )
 
-export interface SendEmailProps {
+export type SendEmailProps = {
   to: {
     Email: string
     Name: string
@@ -25,9 +25,8 @@ export interface SendEmailProps {
     Name: string
   }
   subject?: string
-  templateId: number
   variables?: Record<string, any>
-}
+} & ({ templateId: number; html?: never } | { html: string; templateId?: never })
 
 export const sendEmail = async ({
   to,
@@ -35,6 +34,7 @@ export const sendEmail = async ({
   from = { Email: env.NEXT_PUBLIC_EMAIL, Name: "Triple Zero" },
   subject,
   templateId,
+  html,
   variables,
 }: SendEmailProps) => {
   try {
@@ -45,9 +45,9 @@ export const sendEmail = async ({
           To: to,
           Bcc: bcc,
           Subject: subject,
-          TemplateID: templateId,
-          TemplateLanguage: true,
-          Variables: variables,
+          ...(templateId != null
+            ? { TemplateID: templateId, TemplateLanguage: true, Variables: variables }
+            : { HTMLPart: html }),
         },
       ],
     }
