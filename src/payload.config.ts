@@ -13,6 +13,7 @@ import { fileURLToPath } from "url"
 import * as blocks from "./app/(payload)/_blocks"
 import * as collections from "./app/(payload)/_collections"
 import * as globals from "./app/(payload)/_globals"
+import { CHECK_PENDING_PRE_ORDERS_QUEUE, checkPendingPreOrders } from "./app/(payload)/_jobs"
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -98,6 +99,15 @@ export default buildConfig({
   //   },
   // }),
   sharp,
+  jobs: {
+    tasks: [checkPendingPreOrders],
+    // Picks up scheduled tasks and runs queued jobs. Disabled outside production
+    // (local dev, staging) to avoid sending emails from those environments.
+    autoRun: [{ cron: "*/5 * * * *", queue: CHECK_PENDING_PRE_ORDERS_QUEUE }],
+    shouldAutoRun: () =>
+      process.env.NODE_ENV === "production" &&
+      !["true", "1"].includes(process.env.SERVER_TEST_ENV ?? ""),
+  },
   plugins: [
     payloadCloudPlugin(),
     s3Storage({
